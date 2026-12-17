@@ -1,0 +1,369 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Java Practical Slip Codes</title>
+<style>
+:root{color-scheme:dark;--bg:#000;--panel:#101010;--line:#292929;--text:#f5f5f5;--muted:#aaa;--accent:#fff}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--text);font:16px/1.5 Arial,sans-serif}
+header{padding:32px 18px 22px;text-align:center;border-bottom:1px solid var(--line)}
+h1{margin:0 0 8px;font-size:clamp(24px,5vw,36px)}
+header p{margin:0;color:var(--muted)}
+main{max-width:1050px;margin:26px auto;padding:0 16px}
+.tools{display:flex;gap:10px;flex-wrap:wrap;margin-bottom:18px}
+input{flex:1;min-width:200px;background:#111;border:1px solid var(--line);border-radius:8px;padding:12px;color:#fff;font-size:15px}
+button{cursor:pointer;background:#f4f4f4;color:#000;border:0;border-radius:8px;padding:11px 16px;font-weight:700}
+button:hover{background:#ccc}
+.layout{display:grid;grid-template-columns:220px minmax(0,1fr);gap:16px}
+.slips{display:grid;gap:8px;align-content:start}
+.slip-btn{width:100%;text-align:left;background:#111;color:#fff;border:1px solid var(--line);padding:13px;border-radius:8px}
+.slip-btn.active{background:#fff;color:#000;border-color:#fff}
+.viewer{background:var(--panel);border:1px solid var(--line);border-radius:10px;overflow:hidden;min-width:0}
+.viewer-head{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:14px 16px;border-bottom:1px solid var(--line)}
+.viewer-head h2{font-size:18px;margin:0}
+#status{color:var(--muted);font-size:13px;min-height:20px}
+pre{margin:0;padding:18px;overflow:auto;white-space:pre;tab-size:4;color:#eee;font:14px/1.55 Consolas,monospace;min-height:280px}
+.empty{color:var(--muted);padding:28px}
+footer{text-align:center;color:#777;padding:28px 12px;font-size:13px}
+@media(max-width:650px){.layout{grid-template-columns:1fr}.slips{grid-template-columns:repeat(3,minmax(0,1fr))}.slip-btn{text-align:center;padding:10px 6px}.viewer-head{align-items:flex-start;flex-wrap:wrap}}
+</style>
+</head>
+<body>
+<header>
+<h1>Java Practical Slip Codes</h1>
+<p>Click a slip number to copy its complete Java program automatically.</p>
+</header>
+<main>
+<div class="tools">
+<input id="search" type="search" placeholder="Search slip number or pattern..." aria-label="Search slips">
+<button id="copyAll" type="button">Copy selected code</button>
+</div>
+<div class="layout">
+<nav class="slips" id="slips" aria-label="Slip numbers"></nav>
+<section class="viewer">
+<div class="viewer-head"><h2 id="heading">Choose a slip</h2><span id="status" aria-live="polite">Select a slip to view and copy code.</span></div>
+<pre id="code"><span class="empty">Your Java program will appear here.</span></pre>
+</section>
+</div>
+</main>
+<footer>Black theme · Works offline · No sign-in required</footer>
+<script>
+const programs = {
+2: `class Singleton {
+    private static Singleton obj;
+
+    private Singleton() {}
+
+    public static synchronized Singleton getInstance() {
+        if (obj == null)
+            obj = new Singleton();
+        return obj;
+    }
+
+    public static void main(String[] args) {
+        Thread t1 = new Thread(() ->
+            System.out.println(getInstance()));
+
+        Thread t2 = new Thread(() ->
+            System.out.println(getInstance()));
+
+        t1.start();
+        t2.start();
+    }
+}`,
+3: `import java.util.*;
+
+class WeatherStation extends Observable {
+    float temperature, humidity, pressure;
+
+    void setMesurment(float t, float h, float p) {
+        temperature = t;
+        humidity = h;
+        pressure = p;
+        mesurmentsChanged();
+    }
+
+    void mesurmentsChanged() {
+        setChanged();
+        notifyObservers();
+    }
+
+    float getTemperature() { return temperature; }
+    float getHumidity() { return humidity; }
+    float getPressure() { return pressure; }
+}
+
+public class WeatherStationDemo {
+    public static void main(String[] args) {
+        WeatherStation w = new WeatherStation();
+
+        w.addObserver((o, arg) -> {
+            WeatherStation s = (WeatherStation) o;
+            System.out.println("Temperature: " + s.getTemperature());
+            System.out.println("Humidity: " + s.getHumidity());
+            System.out.println("Pressure: " + s.getPressure());
+        });
+
+        w.setMesurment(30, 65, 1012);
+    }
+}`,
+4: `class Pizza {
+    void prepare() { System.out.println("Preparing Pizza"); }
+    void bake() { System.out.println("Baking Pizza"); }
+    void cut() { System.out.println("Cutting Pizza"); }
+    void box() { System.out.println("Boxing Pizza"); }
+}
+
+class NyStyleCheesePizza extends Pizza {}
+class ChicagoStyleCheesePizza extends Pizza {}
+
+class PizzaStore {
+    Pizza createPizza(String type) {
+        if (type.equals("NY"))
+            return new NyStyleCheesePizza();
+        else
+            return new ChicagoStyleCheesePizza();
+    }
+
+    void orderPizza(String type) {
+        Pizza p = createPizza(type);
+        p.prepare();
+        p.bake();
+        p.cut();
+        p.box();
+    }
+}
+
+public class PizzaStoreDemo {
+    public static void main(String[] args) {
+        PizzaStore store = new PizzaStore();
+
+        store.orderPizza("NY");
+        store.orderPizza("Chicago");
+    }
+}`,
+13: `class Volt {
+    int v;
+    Volt(int v) { this.v = v; }
+    int getVolt() { return v; }
+}
+
+class Socket {
+    Volt getVolt() {
+        return new Volt(120);
+    }
+}
+
+class Adapter extends Socket {
+    Volt getVolt(int type) {
+        if (type == 3) return new Volt(3);
+        if (type == 12) return new Volt(12);
+        return getVolt();
+    }
+}
+
+public class AdapterDemo {
+    public static void main(String[] args) {
+        Adapter a = new Adapter();
+
+        System.out.println("3V: " + a.getVolt(3).getVolt());
+        System.out.println("12V: " + a.getVolt(12).getVolt());
+        System.out.println("Default: " + a.getVolt().getVolt());
+    }
+}`,
+14: `interface Command {
+    void execute();
+}
+
+class Light {
+    void on() { System.out.println("Light ON"); }
+    void off() { System.out.println("Light OFF"); }
+}
+
+class Garage {
+    void up() { System.out.println("Garage Door UP"); }
+}
+
+class Stereo {
+    void on() { System.out.println("Stereo ON with CD"); }
+}
+
+class LightOn implements Command {
+    public void execute() { new Light().on(); }
+}
+
+class LightOff implements Command {
+    public void execute() { new Light().off(); }
+}
+
+class GarageUp implements Command {
+    public void execute() { new Garage().up(); }
+}
+
+class StereoOn implements Command {
+    public void execute() { new Stereo().on(); }
+}
+
+public class CommandDemo {
+    public static void main(String[] args) {
+        new LightOn().execute();
+        new LightOff().execute();
+        new GarageUp().execute();
+        new StereoOn().execute();
+    }
+}`,
+15: `class DVD {
+    void on() { System.out.println("DVD ON"); }
+}
+
+class Projector {
+    void on() { System.out.println("Projector ON"); }
+}
+
+class Sound {
+    void on() { System.out.println("Sound ON"); }
+}
+
+class HomeTheater {
+    DVD d = new DVD();
+    Projector p = new Projector();
+    Sound s = new Sound();
+
+    void watchMovie() {
+        d.on();
+        p.on();
+        s.on();
+        System.out.println("Movie Started");
+    }
+}
+
+public class HomeTheaterDemo {
+    public static void main(String[] args) {
+        HomeTheater h = new HomeTheater();
+        h.watchMovie();
+    }
+}`,
+17: `interface Shape {
+    void draw();
+}
+
+class Circle implements Shape {
+    public void draw() {
+        System.out.println("Circle");
+    }
+}
+
+class Rectangle implements Shape {
+    public void draw() {
+        System.out.println("Rectangle");
+    }
+}
+
+interface ShapeFactory {
+    Shape getShape(String type);
+}
+
+class Factory implements ShapeFactory {
+    public Shape getShape(String type) {
+        if (type.equals("Circle"))
+            return new Circle();
+        else
+            return new Rectangle();
+    }
+}
+
+public class ShapeDemo {
+    public static void main(String[] args) {
+        ShapeFactory f = new Factory();
+
+        f.getShape("Circle").draw();
+        f.getShape("Rectangle").draw();
+    }
+}`,
+18: `import java.util.*;
+
+class WeatherStation extends Observable {
+    float temperature, humidity, pressure;
+
+    void setMesurment(float t, float h, float p) {
+        temperature = t;
+        humidity = h;
+        pressure = p;
+        mesurmentsChanged();
+    }
+
+    void mesurmentsChanged() {
+        setChanged();
+        notifyObservers();
+    }
+
+    float getTemperature() { return temperature; }
+    float getHumidity() { return humidity; }
+    float getPressure() { return pressure; }
+}
+
+public class WeatherStationDemo {
+    public static void main(String[] args) {
+        WeatherStation w = new WeatherStation();
+
+        w.addObserver((o, arg) -> {
+            WeatherStation s = (WeatherStation) o;
+            System.out.println("Temperature: " + s.getTemperature());
+            System.out.println("Humidity: " + s.getHumidity());
+            System.out.println("Pressure: " + s.getPressure());
+        });
+
+        w.setMesurment(30, 65, 1012);
+    }
+}`
+};
+const nav = document.getElementById('slips');
+const code = document.getElementById('code');
+const heading = document.getElementById('heading');
+const status = document.getElementById('status');
+const search = document.getElementById('search');
+let selected = null;
+
+async function copySelected() {
+  if (selected === null) return;
+  try {
+    await navigator.clipboard.writeText(programs[selected]);
+    status.textContent = `Slip ${selected} code copied!`;
+  } catch (e) {
+    const area = document.createElement('textarea');
+    area.value = programs[selected];
+    document.body.appendChild(area);
+    area.select();
+    const ok = document.execCommand('copy');
+    area.remove();
+    status.textContent = ok ? `Slip ${selected} code copied!` : 'Copy failed. Select the code and copy manually.';
+  }
+}
+function chooseSlip(n) {
+  selected = n;
+  heading.textContent = `SLIP ${n}`;
+  code.textContent = programs[n];
+  [...nav.children].forEach(b => b.classList.toggle('active', Number(b.dataset.slip) === n));
+  copySelected();
+}
+function renderButtons() {
+  nav.innerHTML = '';
+  Object.keys(programs).filter(n => (`${n} slip ${programs[n]}`.toLowerCase().includes(search.value.toLowerCase())))
+    .forEach(n => {
+      const b = document.createElement('button');
+      b.className = 'slip-btn' + (Number(n) === selected ? ' active' : '');
+      b.textContent = `SLIP ${n}`;
+      b.dataset.slip = n;
+      b.type = 'button';
+      b.addEventListener('click', () => chooseSlip(Number(n)));
+      nav.appendChild(b);
+    });
+}
+search.addEventListener('input', renderButtons);
+document.getElementById('copyAll').addEventListener('click', copySelected);
+renderButtons();
+</script>
+</body>
+</html>
